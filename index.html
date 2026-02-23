@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oxaley Studio | Complete Final Version</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --accent: #6a4cff;
+            --bg-dark: #000000;
+            --text-dark: #050505;
+            --dim: #ccc;
+            --gray-faq: #141414;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* --- UI COMPONENTS --- */
+        .blur-in-view {
+            filter: blur(20px);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            display: inline-block;
+        }
+
+        .blur-in-view.visible {
+            filter: blur(0);
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- NAV --- */
+        nav {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 40px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            color: #fff;
+        }
+
+        .nav-links {
+            font-size: 13px;
+            opacity: 0.8;
+            display: flex;
+            gap: 20px;
+            font-weight: 500;
+        }
+
+        .contact-btn {
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .contact-btn:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        /* --- HERO --- */
+        .hero {
+            height: 115vh;
+            background: radial-gradient(circle at 50% 30%, rgba(106, 76, 255, 0.6) 0%, transparent 60%), linear-gradient(to bottom, #000 0%, #1b103f 35%, #6a4cff 60%, #fff 95%);
+            color: #fff;
+            position: relative;
+            padding: 0 6%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero h1 {
+            font-size: 8.5vw;
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: -4px;
+            margin-bottom: 20px;
+        }
+
+        .hero-top-right {
+            position: absolute;
+            right: 6%;
+            top: 32%;
+            max-width: 250px;
+            text-align: right;
+            font-size: 14px;
+            opacity: 0.6;
+            line-height: 1.4;
+        }
+
+        .avatars {
+            display: flex;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #1b103f;
+            margin-right: -12px;
+            object-fit: cover;
+        }
+
+        .hero-bottom {
+            position: absolute;
+            bottom: 8%;
+            width: 88%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .mini-cards {
+            display: flex;
+            gap: 15px;
+        }
+
+        .m-card {
+            width: 140px;
+            height: 90px;
+            border-radius: 12px;
+            overflow: hidden;
+            opacity: 0.8;
+        }
+
+        .m-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- GRID & VELOCITY --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+            padding: 0 6% 100px;
+        }
+
+        .grid-item {
+            border-radius: 24px;
+            overflow: hidden;
+            background: #f7f7f7;
+            height: 500px;
+        }
+
+        .grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wide {
+            grid-column: 1 / 3;
+            height: 550px;
+        }
+
+        .velocity-container {
+            padding: 100px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            display: flex;
+            background: #fff;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .velocity-text {
+            font-size: 10vw;
+            font-weight: 900;
+            color: #000;
+            letter-spacing: -4px;
+            text-transform: uppercase;
+        }
+
+        /* --- SERVICE ACCORDION --- */
+        .service-row-container {
+            display: grid;
+            grid-template-columns: 1fr 120px 1fr;
+            align-items: center;
+            padding: 40px 0;
+            border-top: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .service-thumb {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            overflow: hidden;
+            justify-self: center;
+        }
+
+        .service-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .active .accordion-content {
+            max-height: 200px;
+            padding-bottom: 30px;
+        }
+
+        .plus-icon {
+            transition: 0.4s;
+        }
+
+        .active .plus-icon {
+            transform: rotate(45deg);
+            color: var(--accent);
+        }
+
+        /* --- LORDSLEEP --- */
+        .featured-section {
+            margin: 100px 6%;
+            padding: 80px 60px;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #1b103f 0%, #000 100%);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            height: 750px;
+        }
+
+        /* --- FAQ & FOOTER --- */
+        .faq-section {
+            background: var(--bg-dark);
+            color: #fff;
+            padding: 120px 6% 80px;
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 60px;
+        }
+
+        .faq-item-box {
+            background: var(--gray-faq);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            padding: 24px 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .faq-item-box:hover {
+            background: #1a1a1a;
+        }
+
+        /* Social Icons Style */
+        .social-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .social-icon:hover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-bottom {
+            background: var(--bg-dark);
+            color: #fff;
+            padding: 40px 6%;
+            border-top: 1px solid #1a1a1a;
+        }
+
+        .footer-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .footer-logo-text {
+            font-size: 24vw;
+            font-weight: 900;
+            letter-spacing: -1.5vw;
+            text-align: center;
+            color: #fff;
+            line-height: 0.8;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const BlurInView = ({ children, delay = 0 }) => {
+            const [isVisible, setIsVisible] = useState(false);
+            const domRef = useRef();
+            useEffect(() => {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => { if (entry.isIntersecting) setTimeout(() => setIsVisible(true), delay); });
+                }, { threshold: 0.1 });
+                observer.observe(domRef.current);
+            }, [delay]);
+            return <span ref={domRef} className={`blur-in-view ${isVisible ? 'visible' : ''}`}>{children}</span>;
+        };
+
+        const Typewriter = ({ text, delay = 30, trigger = true }) => {
+            const [displayedText, setDisplayedText] = useState("");
+            const [index, setIndex] = useState(0);
+
+            useEffect(() => {
+                if (!trigger) {
+                    setDisplayedText("");
+                    setIndex(0);
+                    return;
+                }
+
+                if (index < text.length) {
+                    const timeout = setTimeout(() => {
+                        setDisplayedText((prev) => prev + text[index]);
+                        setIndex((prev) => prev + 1);
+                    }, delay);
+                    return () => clearTimeout(timeout);
+                }
+            }, [index, text, delay, trigger]);
+
+            return <span>{displayedText}</span>;
+        };
+
+        const ServiceAccordion = ({ title, thumb, narasi }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const domRef = useRef();
+
+            useEffect(() => {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) setIsOpen(true);
+                    });
+                }, { threshold: 0.3 });
+                if (domRef.current) observer.observe(domRef.current);
+                return () => { if (domRef.current) observer.unobserve(domRef.current); };
+            }, []);
+
+            return (
+                <div ref={domRef} className={isOpen ? 'active' : ''}>
+                    <div className="service-row-container" onClick={() => setIsOpen(!isOpen)}>
+                        <h3 style={{ fontSize: '2.5vw' }}>{title}</h3>
+                        <div className="service-thumb"><img src={thumb} alt={title} /></div>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                            <div className="plus-icon"><i data-lucide="plus" size={32}></i></div>
+                        </div>
+                    </div>
+                    <div className="accordion-content">
+                        <p style={{
+                            maxWidth: '400px',
+                            marginLeft: 'auto',
+                            textAlign: 'right',
+                            fontStyle: 'italic',
+                            color: '#888',
+                            fontWeight: '300',
+                            lineHeight: '1.6',
+                            fontSize: '1.1rem'
+                        }}>
+                            <Typewriter text={narasi} trigger={isOpen} />
+                        </p>
+                    </div>
+                </div>
+            );
+        };
+
+        const FAQItem = ({ title, answer }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const domRef = useRef();
+
+            useEffect(() => {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) setIsOpen(true);
+                    });
+                }, { threshold: 0.5 });
+                if (domRef.current) observer.observe(domRef.current);
+                return () => { if (domRef.current) observer.unobserve(domRef.current); };
+            }, []);
+
+            return (
+                <div ref={domRef} className="faq-item-box" onClick={() => setIsOpen(!isOpen)}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: '15px' }}>{title}</span>
+                        <i data-lucide="plus-circle" size={20} style={{ transform: isOpen ? 'rotate(45deg)' : 'none', transition: '0.3s', color: isOpen ? '#6a4cff' : '#444' }}></i>
+                    </div>
+                    <div style={{
+                        maxHeight: isOpen ? '200px' : '0',
+                        overflow: 'hidden',
+                        transition: '0.4s ease',
+                        paddingTop: isOpen ? '20px' : '0',
+                        color: '#888',
+                        fontSize: '14px'
+                    }}>
+                        <Typewriter text={answer} trigger={isOpen} />
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            useEffect(() => {
+                gsap.registerPlugin(ScrollTrigger);
+                lucide.createIcons();
+                gsap.to(".velocity-text", { xPercent: -40, scrollTrigger: { trigger: ".velocity-container", scrub: 0.8 } });
+            }, []);
+
+            return (
+                <div>
+                    <nav>
+                        <div style={{ fontWeight: 900, fontSize: '20px' }}>Oxaley</div>
+                        <div style={{ display: 'flex', gap: '40px', alignItems: 'center' }}>
+                            <div className="nav-links"><span>About Us</span><span>Services</span><span>Project</span><span>FAQ</span></div>
+                            <div className="contact-btn">CONTACT US →</div>
+                        </div>
+                    </nav>
+
+                    <section className="hero">
+                        <div className="hero-top-right">
+                            <Typewriter text="We believe good design is key to building strong connections. 0.27" delay={50} />
+                        </div>
+                        <h1><BlurInView delay={100}>Crafting</BlurInView><br /><BlurInView delay={300}>narrative</BlurInView><br /><BlurInView delay={500}><span style={{ opacity: 0.4 }}>through design</span></BlurInView></h1>
+                        <div className="avatars">
+                            {[1, 2, 3, 4].map(i => <img key={i} className="avatar" src={`https://i.pravatar.cc/100?u=${i}`} />)}
+                        </div>
+                        <div className="hero-bottom">
+                            <div style={{ fontSize: '11px', fontWeight: 700 }}>SEE OUR PORTFOLIO</div>
+                            <div className="mini-cards">
+                                <div className="m-card"><img src="behancenet.jpg" /></div>
+                                <div className="m-card"><img src="dark.jpg" /></div>
+                            </div>
+                            <div style={{ fontSize: '11px', fontWeight: 700 }}>SCROLL NOW ↓</div>
+                        </div>
+                    </section>
+
+
+
+                    <section className="grid-container">
+                        <div className="grid-item wide" style={{ position: 'relative' }}>
+                            {/* Menggunakan tag video untuk file .mp4 */}
+                            <video
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover'
+                                }}
+                            >
+                                <source src="porche.mp4" type="video/mp4" />
+                                Your browser does not support the video tag.
+                            </video>
+
+                            {/* Overlay tipis biar makin estetik (opsional) */}
+                            <div style={{
+                                position: 'absolute',
+                                top: 0, left: 0, width: '100%', height: '100%',
+                                background: 'rgba(0,0,0,0.1)',
+                                pointerEvents: 'none'
+                            }}></div>
+                        </div>
+
+                        {/* Item grid lainnya tetap pakai <img> */}
+                        <div className="grid-item">
+                            <img src="singorange.jpg" alt="Work 2" />
+                        </div>
+                        <div className="grid-item">
+                            <img src="microfon.jpg" alt="Work 3" />
+                        </div>
+                    </section>
+
+                    <div className="velocity-container">
+                        <div className="velocity-text">• STRATEGY • DESIGN • DEVELOPMENT • MOTION • </div>
+                    </div>
+
+                    <section style={{ padding: '80px 6%' }}>
+                        <ServiceAccordion title="Mobile App Design" thumb="programmer.jpg" narasi="We help your business create mobile apps that are not only attractive, but also functional." />
+                        <ServiceAccordion title="Website Design" thumb="https://picsum.photos/200/200?random=2" narasi="We create websites that are responsive, modern and easy to navigate." />
+                        <ServiceAccordion title="Development" thumb="https://picsum.photos/200/200?random=3" narasi="We use the latest technology to ensure products are efficient and scalable." />
+                    </section>
+
+                    /* --- PERBAIKAN: VIDEO SEBAGAI BACKGROUND (DI BELAKANG TULISAN) --- */
+
+                    <section className="featured-section" style={{
+                        position: 'relative',
+                        overflow: 'hidden',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'center', /* Menaruh teks di tengah secara vertikal */
+                        padding: '0 6%'
+                    }}>
+
+                        {/* 1. VIDEO SEBAGAI BACKGROUND */}
+                        <div style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '100%',
+                            zIndex: 1, // Video di lapisan bawah
+                            overflow: 'hidden'
+                        }}>
+                            <video
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover', // Agar video memenuhi container tanpa distorsi
+                                    filter: 'brightness(0.5)' /* Digelapkan agar teks putih makin menyala */
+                                }}
+                            >
+                                <source src="motion.mp4" type="video/mp4" />
+                            </video>
+
+                            {/* Overlay Glassmorphism tambahan agar teks lebih mudah dibaca */}
+                            <div style={{
+                                position: 'absolute',
+                                top: 0, left: 0, width: '100%', height: '100%',
+                                background: 'linear-gradient(to bottom, rgba(0,0,0,0.3), transparent, rgba(0,0,0,0.7))',
+                                pointerEvents: 'none'
+                            }}></div>
+                        </div>
+
+                        {/* 2. KONTEN TEKS (DI ATAS VIDEO) */}
+                        <div style={{ position: 'relative', zIndex: 2 }}> {/* Teks di lapisan atas */}
+                            <div style={{ fontSize: '2vw', opacity: 0.6, marginBottom: '10px' }}>Horigo style 03</div>
+                            <h2 style={{ fontSize: '7vw', fontWeight: 900, lineHeight: 1, letterSpacing: '-3px' }}>
+                                Lordsleep App <span style={{ fontSize: '2vw', opacity: 0.4, verticalAlign: 'top' }}>04</span>
+                            </h2>
+
+                            <div style={{ fontSize: '2vw', opacity: 0.6, marginTop: '20px' }}>
+                                <p>Datingford 05</p>
+                                <p>Holigan 06</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="faq-section">
+                        <div className="faq-grid">
+                            <div className="faq-header">
+                                <BlurInView><h2>Frequently asked<br />questions</h2></BlurInView>
+                                <p style={{ marginTop: '20px', color: '#666', fontSize: '14px', maxWidth: '300px' }}>You can find explanations of our products, services, policies and anything else you may need to know.</p>
+
+                                <div style={{ display: 'flex', gap: '12px', marginTop: '100px' }}>
+                                    <div className="social-icon"><i data-lucide="instagram" size={18}></i></div>
+                                    <div className="social-icon"><i data-lucide="twitter" size={18}></i></div>
+                                    <div className="social-icon"><i data-lucide="send" size={18}></i></div>
+                                    <div className="social-icon"><i data-lucide="youtube" size={18}></i></div>
+                                    <div className="social-icon"><i data-lucide="framer" size={18}></i></div>
+                                </div>
+                            </div>
+
+                            <div className="faq-list">
+                                <FAQItem title="What services does Oxaley offer?" answer="We offer UI/UX Design, Web Development, and Branding Strategy tailored to your needs." />
+                                <FAQItem title="How does Oxaley work with clients?" answer="We follow a collaborative process from research, wireframing, to final execution." />
+                                <FAQItem title="How long does it take to complete a design project?" answer="Usually it takes 4-10 weeks depending on the complexity of the project." />
+                                <FAQItem title="Does Oxaley accept design projects for mobile apps?" answer="Yes, we specialize in high-end mobile application design for iOS and Android." />
+                                <FAQItem title="How to contact Oxaley to start the project?" answer="You can click the 'Contact Us' button or send us an email directly." />
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer className="footer-bottom">
+                        <div className="footer-meta">
+                            <span>© 2024 Oxaley. All Rights Reserved.</span>
+                            <div style={{ display: 'flex', gap: '20px' }}>
+                                <span>Terms & Conditions</span>
+                                <span>|</span>
+                                <span>Privacy Policy</span>
+                            </div>
+                        </div>
+                        <h1 className="footer-logo-text">MONEY</h1>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
